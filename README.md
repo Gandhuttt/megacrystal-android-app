@@ -51,6 +51,8 @@ Pembayaran dapat berjalan dalam dua mode, ditentukan oleh konfigurasi backend.
 
 **QRIS (Midtrans).** Bila backend memiliki `MIDTRANS_SERVER_KEY`, aplikasi menampilkan `qr_string` EMVCo sungguhan dari penyedia sehingga dapat dipindai aplikasi pembayaran mana pun. Status lunas hanya berubah setelah backend menerima notifikasi penyedia dan memverifikasi `signature_key` serta kecocokan nominal; aplikasi tidak punya tombol untuk menandai pesanan lunas. Repo ini memakai kredensial **sandbox**, sehingga tidak ada dana nyata yang berpindah. Penerimaan dana produksi memerlukan akun merchant, KYC, dan MDR.
 
+Untuk demo sandbox, buat pesanan **QRIS** baru, lalu pilih **Salin link & buka simulator**. Tempel URL ke kolom **QR Code Image URL**, klik **Scan QR → Pay**, lalu kembali ke MegaCrystal. Tidak perlu memindai QR atau menggunakan terminal. Status pesanan diperbarui setelah backend menerima notifikasi Midtrans.
+
 **Virtual Account BCA (Midtrans).** Alternatif QRIS: saat checkout pelanggan memilih metode Virtual Account BCA, aplikasi menampilkan nomor VA dari respons backend. Settlement tetap melalui notifikasi Midtrans yang sama; pesanan pending juga dapat dibatalkan pelanggan lewat tombol Batalkan, dan reservasi stok langsung dilepas.
 
 **Simulasi.** Tanpa server key, layar menampilkan payload simulasi (`megacrystal://payments/confirm?token=…`) dan tombol konfirmasi yang memanggil endpoint simulasi. Kode itu tidak dapat dibayar dan tidak boleh dipakai sebagai bukti pelunasan.

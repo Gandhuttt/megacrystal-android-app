@@ -1,5 +1,8 @@
 package com.example.megacrystal_android_app.ui.screen
 
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
 import android.graphics.Bitmap
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.BorderStroke
@@ -38,6 +41,7 @@ import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -61,12 +65,14 @@ private val QrisBackground = Color(0xFFFAF8FF)
 private val QrisMuted = Color(0xFF49454F)
 private val QrisDanger = Color(0xFFB3261E)
 private val QrisBorder = Color(0xFFCAC4D0)
+private const val QrisSimulatorUrl = "https://simulator.sandbox.midtrans.com/v2/qris/index"
 
 @Composable
 fun CustomerQrisScanScreen(
     orderNumber: String,
     totalAmount: Int,
     qrPayload: String?,
+    sandboxQrImageUrl: String?,
     paymentToken: String?,
     expiresAt: String?,
     onPaymentConfirmed: () -> Unit,
@@ -74,6 +80,7 @@ fun CustomerQrisScanScreen(
     onExpired: () -> Unit
 ) {
     val context = LocalContext.current
+    val uriHandler = LocalUriHandler.current
     val scope = rememberCoroutineScope()
     val sessionManager = remember(context) { SessionManager(context) }
     val expiryMillis = remember(expiresAt) {
@@ -171,7 +178,11 @@ fun CustomerQrisScanScreen(
                 shape = RoundedCornerShape(50)
             ) {
                 Text(
-                    text = if (isSimulated) "SIMULASI" else "QRIS",
+                    text = when {
+                        isSimulated -> "SIMULASI"
+                        sandboxQrImageUrl != null -> "MIDTRANS SANDBOX"
+                        else -> "QRIS"
+                    },
                     modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp),
                     fontSize = 12.sp,
                     fontWeight = FontWeight.SemiBold,
@@ -209,7 +220,7 @@ fun CustomerQrisScanScreen(
                     if (qrImage != null) {
                         Image(
                             bitmap = qrImage,
-                            contentDescription = "Kode QR pembayaran simulasi",
+                            contentDescription = if (isSimulated) "Kode QR pembayaran simulasi" else "Kode QR pembayaran",
                             modifier = Modifier.size(220.dp),
                             filterQuality = FilterQuality.None
                         )
@@ -241,6 +252,8 @@ fun CustomerQrisScanScreen(
             Text(
                 text = if (isSimulated) {
                     "Kode QR ini berisi tautan konfirmasi simulasi, bukan QRIS EMVCo yang dapat dibayar. Tidak ada dana yang ditransfer. Status pembayaran diperiksa otomatis dari server."
+                } else if (sandboxQrImageUrl != null) {
+                    "Tidak ada dana yang ditransfer. Di situs Midtrans, tempel URL gambar ke QR Code Image URL, lalu pilih Scan QR → Pay. Kembali ke sini untuk melihat status."
                 } else {
                     "Pindai kode QR ini dengan aplikasi pembayaran atau mobile banking yang mendukung QRIS. Status lunas diperiksa otomatis dari server setelah pembayaran diterima."
                 },
@@ -250,6 +263,27 @@ fun CustomerQrisScanScreen(
                 color = QrisMuted
             )
             Spacer(Modifier.height(16.dp))
+
+            if (!isSimulated && sandboxQrImageUrl != null && inputError == null) {
+                Button(
+                    enabled = !completed && !isCancelling && secondsLeft > 0,
+                    colors = ButtonDefaults.buttonColors(containerColor = QrisBlue),
+                    modifier = Modifier.fillMaxWidth(),
+                    onClick = {
+                        val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                        clipboard.setPrimaryClip(ClipData.newPlainText("URL gambar QR Midtrans", sandboxQrImageUrl))
+                        error = null
+                        try {
+                            uriHandler.openUri(QrisSimulatorUrl)
+                        } catch (_: IllegalArgumentException) {
+                            error = "URL gambar sudah disalin. Buka simulator Midtrans di $QrisSimulatorUrl."
+                        }
+                    }
+                ) {
+                    Text("Salin link & buka simulator")
+                }
+                Spacer(Modifier.height(16.dp))
+            }
 
             val visibleError = inputError ?: error
             if (visibleError != null) {

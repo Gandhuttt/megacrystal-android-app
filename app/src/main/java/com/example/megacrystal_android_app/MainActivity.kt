@@ -157,6 +157,7 @@ class   MainActivity : ComponentActivity() {
                             orderNumber = order.orderNumber,
                             totalAmount = order.totalAmount,
                             qrPayload = order.payment.qrPayload,
+                            sandboxQrImageUrl = order.payment.sandboxQrImageUrl,
                             paymentToken = order.payment.token,
                             expiresAt = order.payment.expiresAt,
                             onPaymentConfirmed = { paymentResult = "success" },
