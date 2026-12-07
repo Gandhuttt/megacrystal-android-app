@@ -1,0 +1,14 @@
+timeStamp,elapsed,label,responseCode,responseMessage,threadName,dataType,success,failureMessage,bytes,sentBytes,grpThreads,allThreads,URL,Latency,IdleTime,Connect
+1795529976945,1522,TC01 Registrasi pengguna uji,201,OK,Uji Fungsional Lokal 1-1,text,true,,339,0,1,1,null,0,0,0
+1795529978470,193,TC02 Login kredensial valid,200,OK,Uji Fungsional Lokal 1-1,text,true,,339,0,1,1,null,0,0,0
+1795529978664,108,TC03 Login password salah,401,OK,Uji Fungsional Lokal 1-1,text,true,,83,0,1,1,null,0,0,0
+1795529978773,65,TC04 Login password kosong,400,OK,Uji Fungsional Lokal 1-1,text,true,,96,0,1,1,null,0,0,0
+1795529978839,79,TC05 Katalog publik,200,OK,Uji Fungsional Lokal 1-1,text,true,,298,0,1,1,null,0,0,0
+1795529978919,62,TC06 Orders tanpa token,401,OK,Uji Fungsional Lokal 1-1,text,true,,81,0,1,1,null,0,0,0
+1795529978981,57,TC07 Orders token tidak valid,401,OK,Uji Fungsional Lokal 1-1,text,true,,82,0,1,1,null,0,0,0
+1795529979039,73,TC08 Orders token valid,200,OK,Uji Fungsional Lokal 1-1,text,true,,33,0,1,1,null,0,0,0
+1795529979112,63,TC09 Batas kuantitas nol,400,OK,Uji Fungsional Lokal 1-1,text,true,,109,0,1,1,null,0,0,0
+1795529979176,74,TC10 Batas kuantitas satu,201,OK,Uji Fungsional Lokal 1-1,text,true,,441,0,1,1,null,0,0,0
+1795529979250,84,TC11 Cancel order sendiri,200,OK,Uji Fungsional Lokal 1-1,text,true,,119,0,1,1,null,0,0,0
+1795529979335,66,TC12 Stok tidak mencukupi,409,OK,Uji Fungsional Lokal 1-1,text,true,,94,0,1,1,null,0,0,0
+1795529979401,81,TC13 Kuantitas dua dan cleanup,200,OK,Uji Fungsional Lokal 1-1,text,true,,119,0,1,1,null,0,0,0

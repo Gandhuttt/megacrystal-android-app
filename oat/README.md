@@ -2,6 +2,27 @@
 
 Operational Acceptance Testing terhadap backend Cloudflare Worker (`https://megacrystal-web-api.gandhidhuta123123.workers.dev`) memakai Apache JMeter 5.6.3.
 
+## Uji fungsional lokal cepat
+
+Test plan `oat-local.jmx` menjalankan 13 kasus secara berurutan, satu thread dan satu iterasi, hanya ke `http://127.0.0.1:18878`. Uji ini memakai emulator Worker dan D1 lokal terisolasi; tidak mengukur performa jaringan, edge, atau kuota produksi. Skenario dan hasil run tercatat di [HASIL-LOKAL.md](HASIL-LOKAL.md).
+
+Untuk menyiapkan emulator dari direktori backend `../megacrystal-web-api`:
+
+```sh
+npx wrangler d1 migrations apply megacrystal-db --local --persist-to /tmp/megacrystal-oat-local
+npx wrangler dev --local --persist-to /tmp/megacrystal-oat-local --port 18878 \
+  --var MIDTRANS_SERVER_KEY: \
+  --var AUTH_SECRET:oat-local-only-secret-not-for-production-12345
+```
+
+Gunakan database dan secret **khusus lokal**; jangan gunakan binding remote atau kunci pembayaran sungguhan. Pada terminal lain, dari root repo Android:
+
+```sh
+nix-shell -p jmeter --run 'jmeter -n -t oat/oat-local.jmx -l /tmp/oat-local-run.jtl'
+```
+
+Pilih nama hasil baru atau hapus hasil lama sebelum run: JMeter tidak akan menimpa JTL yang sudah ada. Plan juga dapat dibuka di GUI lewat **File → Open**. JMX dihasilkan dari `node oat/create-local-plan.js`; edit sumber generator jika mengubah kasus. Setiap run membuat akun uji baru pada D1 lokal dan membatalkan pesanan yang berhasil.
+
 ## Skenario (`megacrystal-oat.jmx`)
 
 | # | Thread Group | Beban | Durasi/Loop | Kriteria lulus |

@@ -1,0 +1,515 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jmeterTestPlan version="1.2" properties="5.0" jmeter="5.6.3-SNAPSHOTnull">
+  <hashTree>
+    <TestPlan guiclass="TestPlanGui" testclass="TestPlan" testname="OAT Lokal - 13 Test Case">
+      <stringProp name="TestPlan.comments">Khusus emulator lokal 127.0.0.1:18878; tidak memakai production.</stringProp>
+      <elementProp name="TestPlan.user_defined_variables" elementType="Arguments" guiclass="ArgumentsPanel" testclass="Arguments" testname="Variables">
+        <collectionProp name="Arguments.arguments"/>
+      </elementProp>
+    </TestPlan>
+    <hashTree>
+      <ThreadGroup guiclass="ThreadGroupGui" testclass="ThreadGroup" testname="Uji Fungsional Lokal">
+        <intProp name="ThreadGroup.num_threads">1</intProp>
+        <intProp name="ThreadGroup.ramp_time">1</intProp>
+        <boolProp name="ThreadGroup.same_user_on_next_iteration">true</boolProp>
+        <stringProp name="ThreadGroup.on_sample_error">continue</stringProp>
+        <elementProp name="ThreadGroup.main_controller" elementType="LoopController" guiclass="LoopControlPanel" testclass="LoopController" testname="Loop">
+          <stringProp name="LoopController.loops">1</stringProp>
+          <boolProp name="LoopController.continue_forever">false</boolProp>
+        </elementProp>
+      </ThreadGroup>
+      <hashTree>
+        <JSR223Sampler guiclass="TestBeanGUI" testclass="JSR223Sampler" testname="TC01 Registrasi pengguna uji">
+          <stringProp name="scriptLanguage">groovy</stringProp>
+          <stringProp name="script">import groovy.json.JsonOutput
+import groovy.json.JsonSlurper
+import java.net.HttpURLConnection
+
+def check = { String method, String path, body, int expected, String token = null -&gt;
+  def conn = (HttpURLConnection)new URL(&apos;http://127.0.0.1:18878&apos; + path).openConnection()
+  conn.setConnectTimeout(5000); conn.setReadTimeout(15000); conn.setRequestMethod(method)
+  conn.setRequestProperty(&apos;Content-Type&apos;, &apos;application/json&apos;)
+  if (token) conn.setRequestProperty(&apos;Authorization&apos;, &apos;Bearer &apos; + token)
+  if (body != null) { conn.doOutput = true; conn.outputStream.withWriter(&apos;UTF-8&apos;) { it &lt;&lt; JsonOutput.toJson(body) } }
+  int status = conn.responseCode
+  def stream = status &lt; 400 ? conn.inputStream : conn.errorStream
+  String text = stream == null ? &apos;&apos; : stream.getText(&apos;UTF-8&apos;)
+  SampleResult.setResponseData(&apos;HTTP &apos; + status + &apos; expected &apos; + expected + &apos;\n&apos; + text, &apos;UTF-8&apos;)
+  SampleResult.setResponseCode(status.toString())
+  if (status != expected) throw new Exception(&apos;Expected HTTP &apos; + expected + &apos;, actual &apos; + status + &apos;: &apos; + text)
+  return text ? new JsonSlurper().parseText(text) : null
+}
+def order = { qty -&gt; [items:[[productId:2,quantity:qty]], recipientName:&apos;OAT Local&apos;, recipientPhone:&apos;081234567890&apos;, shippingAddress:&apos;Jalan Pengujian Lokal 123&apos;, paymentMethod:&apos;qris&apos;] }
+try {
+  def id = System.currentTimeMillis().toString(); vars.put(&apos;email&apos;, &apos;oat&apos; + id + &apos;@example.test&apos;); vars.put(&apos;phone&apos;, &apos;08&apos; + id.takeRight(11)); check(&apos;POST&apos;, &apos;/api/auth/register&apos;, [fullName:&apos;OAT Local&apos;, email:vars.get(&apos;email&apos;), phoneNumber:vars.get(&apos;phone&apos;), password:&apos;localpass123&apos;], 201)
+  SampleResult.setSuccessful(true)
+} catch (Exception e) {
+  SampleResult.setSuccessful(false); SampleResult.setResponseMessage(e.message ?: e.toString())
+}</stringProp>
+          <stringProp name="parameters"></stringProp>
+          <stringProp name="filename"></stringProp>
+          <stringProp name="cacheKey">false</stringProp>
+        </JSR223Sampler>
+        <hashTree/>
+        <JSR223Sampler guiclass="TestBeanGUI" testclass="JSR223Sampler" testname="TC02 Login kredensial valid">
+          <stringProp name="scriptLanguage">groovy</stringProp>
+          <stringProp name="script">import groovy.json.JsonOutput
+import groovy.json.JsonSlurper
+import java.net.HttpURLConnection
+
+def check = { String method, String path, body, int expected, String token = null -&gt;
+  def conn = (HttpURLConnection)new URL(&apos;http://127.0.0.1:18878&apos; + path).openConnection()
+  conn.setConnectTimeout(5000); conn.setReadTimeout(15000); conn.setRequestMethod(method)
+  conn.setRequestProperty(&apos;Content-Type&apos;, &apos;application/json&apos;)
+  if (token) conn.setRequestProperty(&apos;Authorization&apos;, &apos;Bearer &apos; + token)
+  if (body != null) { conn.doOutput = true; conn.outputStream.withWriter(&apos;UTF-8&apos;) { it &lt;&lt; JsonOutput.toJson(body) } }
+  int status = conn.responseCode
+  def stream = status &lt; 400 ? conn.inputStream : conn.errorStream
+  String text = stream == null ? &apos;&apos; : stream.getText(&apos;UTF-8&apos;)
+  SampleResult.setResponseData(&apos;HTTP &apos; + status + &apos; expected &apos; + expected + &apos;\n&apos; + text, &apos;UTF-8&apos;)
+  SampleResult.setResponseCode(status.toString())
+  if (status != expected) throw new Exception(&apos;Expected HTTP &apos; + expected + &apos;, actual &apos; + status + &apos;: &apos; + text)
+  return text ? new JsonSlurper().parseText(text) : null
+}
+def order = { qty -&gt; [items:[[productId:2,quantity:qty]], recipientName:&apos;OAT Local&apos;, recipientPhone:&apos;081234567890&apos;, shippingAddress:&apos;Jalan Pengujian Lokal 123&apos;, paymentMethod:&apos;qris&apos;] }
+try {
+  def r = check(&apos;POST&apos;, &apos;/api/auth/login&apos;, [email:vars.get(&apos;email&apos;), password:&apos;localpass123&apos;], 200); if (r) { def token = r.data?.accessToken; if (!token) throw new Exception(&apos;Token tidak tersedia&apos;); vars.put(&apos;token&apos;, token) }
+  SampleResult.setSuccessful(true)
+} catch (Exception e) {
+  SampleResult.setSuccessful(false); SampleResult.setResponseMessage(e.message ?: e.toString())
+}</stringProp>
+          <stringProp name="parameters"></stringProp>
+          <stringProp name="filename"></stringProp>
+          <stringProp name="cacheKey">false</stringProp>
+        </JSR223Sampler>
+        <hashTree/>
+        <JSR223Sampler guiclass="TestBeanGUI" testclass="JSR223Sampler" testname="TC03 Login password salah">
+          <stringProp name="scriptLanguage">groovy</stringProp>
+          <stringProp name="script">import groovy.json.JsonOutput
+import groovy.json.JsonSlurper
+import java.net.HttpURLConnection
+
+def check = { String method, String path, body, int expected, String token = null -&gt;
+  def conn = (HttpURLConnection)new URL(&apos;http://127.0.0.1:18878&apos; + path).openConnection()
+  conn.setConnectTimeout(5000); conn.setReadTimeout(15000); conn.setRequestMethod(method)
+  conn.setRequestProperty(&apos;Content-Type&apos;, &apos;application/json&apos;)
+  if (token) conn.setRequestProperty(&apos;Authorization&apos;, &apos;Bearer &apos; + token)
+  if (body != null) { conn.doOutput = true; conn.outputStream.withWriter(&apos;UTF-8&apos;) { it &lt;&lt; JsonOutput.toJson(body) } }
+  int status = conn.responseCode
+  def stream = status &lt; 400 ? conn.inputStream : conn.errorStream
+  String text = stream == null ? &apos;&apos; : stream.getText(&apos;UTF-8&apos;)
+  SampleResult.setResponseData(&apos;HTTP &apos; + status + &apos; expected &apos; + expected + &apos;\n&apos; + text, &apos;UTF-8&apos;)
+  SampleResult.setResponseCode(status.toString())
+  if (status != expected) throw new Exception(&apos;Expected HTTP &apos; + expected + &apos;, actual &apos; + status + &apos;: &apos; + text)
+  return text ? new JsonSlurper().parseText(text) : null
+}
+def order = { qty -&gt; [items:[[productId:2,quantity:qty]], recipientName:&apos;OAT Local&apos;, recipientPhone:&apos;081234567890&apos;, shippingAddress:&apos;Jalan Pengujian Lokal 123&apos;, paymentMethod:&apos;qris&apos;] }
+try {
+  check(&apos;POST&apos;, &apos;/api/auth/login&apos;, [email:vars.get(&apos;email&apos;), password:&apos;salah&apos;], 401)
+  SampleResult.setSuccessful(true)
+} catch (Exception e) {
+  SampleResult.setSuccessful(false); SampleResult.setResponseMessage(e.message ?: e.toString())
+}</stringProp>
+          <stringProp name="parameters"></stringProp>
+          <stringProp name="filename"></stringProp>
+          <stringProp name="cacheKey">false</stringProp>
+        </JSR223Sampler>
+        <hashTree/>
+        <JSR223Sampler guiclass="TestBeanGUI" testclass="JSR223Sampler" testname="TC04 Login password kosong">
+          <stringProp name="scriptLanguage">groovy</stringProp>
+          <stringProp name="script">import groovy.json.JsonOutput
+import groovy.json.JsonSlurper
+import java.net.HttpURLConnection
+
+def check = { String method, String path, body, int expected, String token = null -&gt;
+  def conn = (HttpURLConnection)new URL(&apos;http://127.0.0.1:18878&apos; + path).openConnection()
+  conn.setConnectTimeout(5000); conn.setReadTimeout(15000); conn.setRequestMethod(method)
+  conn.setRequestProperty(&apos;Content-Type&apos;, &apos;application/json&apos;)
+  if (token) conn.setRequestProperty(&apos;Authorization&apos;, &apos;Bearer &apos; + token)
+  if (body != null) { conn.doOutput = true; conn.outputStream.withWriter(&apos;UTF-8&apos;) { it &lt;&lt; JsonOutput.toJson(body) } }
+  int status = conn.responseCode
+  def stream = status &lt; 400 ? conn.inputStream : conn.errorStream
+  String text = stream == null ? &apos;&apos; : stream.getText(&apos;UTF-8&apos;)
+  SampleResult.setResponseData(&apos;HTTP &apos; + status + &apos; expected &apos; + expected + &apos;\n&apos; + text, &apos;UTF-8&apos;)
+  SampleResult.setResponseCode(status.toString())
+  if (status != expected) throw new Exception(&apos;Expected HTTP &apos; + expected + &apos;, actual &apos; + status + &apos;: &apos; + text)
+  return text ? new JsonSlurper().parseText(text) : null
+}
+def order = { qty -&gt; [items:[[productId:2,quantity:qty]], recipientName:&apos;OAT Local&apos;, recipientPhone:&apos;081234567890&apos;, shippingAddress:&apos;Jalan Pengujian Lokal 123&apos;, paymentMethod:&apos;qris&apos;] }
+try {
+  check(&apos;POST&apos;, &apos;/api/auth/login&apos;, [email:vars.get(&apos;email&apos;), password:&apos;&apos;], 400)
+  SampleResult.setSuccessful(true)
+} catch (Exception e) {
+  SampleResult.setSuccessful(false); SampleResult.setResponseMessage(e.message ?: e.toString())
+}</stringProp>
+          <stringProp name="parameters"></stringProp>
+          <stringProp name="filename"></stringProp>
+          <stringProp name="cacheKey">false</stringProp>
+        </JSR223Sampler>
+        <hashTree/>
+        <JSR223Sampler guiclass="TestBeanGUI" testclass="JSR223Sampler" testname="TC05 Katalog publik" enabled="true">
+          <stringProp name="scriptLanguage">groovy</stringProp>
+          <stringProp name="script">import groovy.json.JsonOutput
+import groovy.json.JsonSlurper
+import java.net.HttpURLConnection
+
+def check = { String method, String path, body, int expected, String token = null -&gt;
+  def conn = (HttpURLConnection)new URL(&apos;http://127.0.0.1:18878&apos; + path).openConnection()
+  conn.setConnectTimeout(5000); conn.setReadTimeout(15000); conn.setRequestMethod(method)
+  conn.setRequestProperty(&apos;Content-Type&apos;, &apos;application/json&apos;)
+  if (token) conn.setRequestProperty(&apos;Authorization&apos;, &apos;Bearer &apos; + token)
+  if (body != null) { conn.doOutput = true; conn.outputStream.withWriter(&apos;UTF-8&apos;) { it &lt;&lt; JsonOutput.toJson(body) } }
+  int status = conn.responseCode
+  def stream = status &lt; 400 ? conn.inputStream : conn.errorStream
+  String text = stream == null ? &apos;&apos; : stream.getText(&apos;UTF-8&apos;)
+  SampleResult.setResponseData(&apos;HTTP &apos; + status + &apos; expected &apos; + expected + &apos;\n&apos; + text, &apos;UTF-8&apos;)
+  SampleResult.setResponseCode(status.toString())
+  if (status != expected) throw new Exception(&apos;Expected HTTP &apos; + expected + &apos;, actual &apos; + status + &apos;: &apos; + text)
+  return text ? new JsonSlurper().parseText(text) : null
+}
+def order = { qty -&gt; [items:[[productId:2,quantity:qty]], recipientName:&apos;OAT Local&apos;, recipientPhone:&apos;081234567890&apos;, shippingAddress:&apos;Jalan Pengujian Lokal 123&apos;, paymentMethod:&apos;qris&apos;] }
+try {
+  check(&apos;GET&apos;, &apos;/api/products&apos;, null, 200)
+  SampleResult.setSuccessful(true)
+} catch (Exception e) {
+  SampleResult.setSuccessful(false); SampleResult.setResponseMessage(e.message ?: e.toString())
+}</stringProp>
+          <stringProp name="parameters"></stringProp>
+          <stringProp name="filename"></stringProp>
+          <stringProp name="cacheKey">false</stringProp>
+        </JSR223Sampler>
+        <hashTree/>
+        <JSR223Sampler guiclass="TestBeanGUI" testclass="JSR223Sampler" testname="TC06 Orders tanpa token" enabled="true">
+          <stringProp name="scriptLanguage">groovy</stringProp>
+          <stringProp name="script">import groovy.json.JsonOutput
+import groovy.json.JsonSlurper
+import java.net.HttpURLConnection
+
+def check = { String method, String path, body, int expected, String token = null -&gt;
+  def conn = (HttpURLConnection)new URL(&apos;http://127.0.0.1:18878&apos; + path).openConnection()
+  conn.setConnectTimeout(5000); conn.setReadTimeout(15000); conn.setRequestMethod(method)
+  conn.setRequestProperty(&apos;Content-Type&apos;, &apos;application/json&apos;)
+  if (token) conn.setRequestProperty(&apos;Authorization&apos;, &apos;Bearer &apos; + token)
+  if (body != null) { conn.doOutput = true; conn.outputStream.withWriter(&apos;UTF-8&apos;) { it &lt;&lt; JsonOutput.toJson(body) } }
+  int status = conn.responseCode
+  def stream = status &lt; 400 ? conn.inputStream : conn.errorStream
+  String text = stream == null ? &apos;&apos; : stream.getText(&apos;UTF-8&apos;)
+  SampleResult.setResponseData(&apos;HTTP &apos; + status + &apos; expected &apos; + expected + &apos;\n&apos; + text, &apos;UTF-8&apos;)
+  SampleResult.setResponseCode(status.toString())
+  if (status != expected) throw new Exception(&apos;Expected HTTP &apos; + expected + &apos;, actual &apos; + status + &apos;: &apos; + text)
+  return text ? new JsonSlurper().parseText(text) : null
+}
+def order = { qty -&gt; [items:[[productId:2,quantity:qty]], recipientName:&apos;OAT Local&apos;, recipientPhone:&apos;081234567890&apos;, shippingAddress:&apos;Jalan Pengujian Lokal 123&apos;, paymentMethod:&apos;qris&apos;] }
+try {
+  check(&apos;GET&apos;, &apos;/api/orders&apos;, null, 401)
+  SampleResult.setSuccessful(true)
+} catch (Exception e) {
+  SampleResult.setSuccessful(false); SampleResult.setResponseMessage(e.message ?: e.toString())
+}</stringProp>
+          <stringProp name="parameters"></stringProp>
+          <stringProp name="filename"></stringProp>
+          <stringProp name="cacheKey">false</stringProp>
+        </JSR223Sampler>
+        <hashTree/>
+        <JSR223Sampler guiclass="TestBeanGUI" testclass="JSR223Sampler" testname="TC07 Orders token tidak valid">
+          <stringProp name="scriptLanguage">groovy</stringProp>
+          <stringProp name="script">import groovy.json.JsonOutput
+import groovy.json.JsonSlurper
+import java.net.HttpURLConnection
+
+def check = { String method, String path, body, int expected, String token = null -&gt;
+  def conn = (HttpURLConnection)new URL(&apos;http://127.0.0.1:18878&apos; + path).openConnection()
+  conn.setConnectTimeout(5000); conn.setReadTimeout(15000); conn.setRequestMethod(method)
+  conn.setRequestProperty(&apos;Content-Type&apos;, &apos;application/json&apos;)
+  if (token) conn.setRequestProperty(&apos;Authorization&apos;, &apos;Bearer &apos; + token)
+  if (body != null) { conn.doOutput = true; conn.outputStream.withWriter(&apos;UTF-8&apos;) { it &lt;&lt; JsonOutput.toJson(body) } }
+  int status = conn.responseCode
+  def stream = status &lt; 400 ? conn.inputStream : conn.errorStream
+  String text = stream == null ? &apos;&apos; : stream.getText(&apos;UTF-8&apos;)
+  SampleResult.setResponseData(&apos;HTTP &apos; + status + &apos; expected &apos; + expected + &apos;\n&apos; + text, &apos;UTF-8&apos;)
+  SampleResult.setResponseCode(status.toString())
+  if (status != expected) throw new Exception(&apos;Expected HTTP &apos; + expected + &apos;, actual &apos; + status + &apos;: &apos; + text)
+  return text ? new JsonSlurper().parseText(text) : null
+}
+def order = { qty -&gt; [items:[[productId:2,quantity:qty]], recipientName:&apos;OAT Local&apos;, recipientPhone:&apos;081234567890&apos;, shippingAddress:&apos;Jalan Pengujian Lokal 123&apos;, paymentMethod:&apos;qris&apos;] }
+try {
+  check(&apos;GET&apos;, &apos;/api/orders&apos;, null, 401, &apos;invalid-token&apos;)
+  SampleResult.setSuccessful(true)
+} catch (Exception e) {
+  SampleResult.setSuccessful(false); SampleResult.setResponseMessage(e.message ?: e.toString())
+}</stringProp>
+          <stringProp name="parameters"></stringProp>
+          <stringProp name="filename"></stringProp>
+          <stringProp name="cacheKey">false</stringProp>
+        </JSR223Sampler>
+        <hashTree/>
+        <JSR223Sampler guiclass="TestBeanGUI" testclass="JSR223Sampler" testname="TC08 Orders token valid">
+          <stringProp name="scriptLanguage">groovy</stringProp>
+          <stringProp name="script">import groovy.json.JsonOutput
+import groovy.json.JsonSlurper
+import java.net.HttpURLConnection
+
+def check = { String method, String path, body, int expected, String token = null -&gt;
+  def conn = (HttpURLConnection)new URL(&apos;http://127.0.0.1:18878&apos; + path).openConnection()
+  conn.setConnectTimeout(5000); conn.setReadTimeout(15000); conn.setRequestMethod(method)
+  conn.setRequestProperty(&apos;Content-Type&apos;, &apos;application/json&apos;)
+  if (token) conn.setRequestProperty(&apos;Authorization&apos;, &apos;Bearer &apos; + token)
+  if (body != null) { conn.doOutput = true; conn.outputStream.withWriter(&apos;UTF-8&apos;) { it &lt;&lt; JsonOutput.toJson(body) } }
+  int status = conn.responseCode
+  def stream = status &lt; 400 ? conn.inputStream : conn.errorStream
+  String text = stream == null ? &apos;&apos; : stream.getText(&apos;UTF-8&apos;)
+  SampleResult.setResponseData(&apos;HTTP &apos; + status + &apos; expected &apos; + expected + &apos;\n&apos; + text, &apos;UTF-8&apos;)
+  SampleResult.setResponseCode(status.toString())
+  if (status != expected) throw new Exception(&apos;Expected HTTP &apos; + expected + &apos;, actual &apos; + status + &apos;: &apos; + text)
+  return text ? new JsonSlurper().parseText(text) : null
+}
+def order = { qty -&gt; [items:[[productId:2,quantity:qty]], recipientName:&apos;OAT Local&apos;, recipientPhone:&apos;081234567890&apos;, shippingAddress:&apos;Jalan Pengujian Lokal 123&apos;, paymentMethod:&apos;qris&apos;] }
+try {
+  check(&apos;GET&apos;, &apos;/api/orders&apos;, null, 200, vars.get(&apos;token&apos;))
+  SampleResult.setSuccessful(true)
+} catch (Exception e) {
+  SampleResult.setSuccessful(false); SampleResult.setResponseMessage(e.message ?: e.toString())
+}</stringProp>
+          <stringProp name="parameters"></stringProp>
+          <stringProp name="filename"></stringProp>
+          <stringProp name="cacheKey">false</stringProp>
+        </JSR223Sampler>
+        <hashTree/>
+        <JSR223Sampler guiclass="TestBeanGUI" testclass="JSR223Sampler" testname="TC09 Batas kuantitas nol">
+          <stringProp name="scriptLanguage">groovy</stringProp>
+          <stringProp name="script">import groovy.json.JsonOutput
+import groovy.json.JsonSlurper
+import java.net.HttpURLConnection
+
+def check = { String method, String path, body, int expected, String token = null -&gt;
+  def conn = (HttpURLConnection)new URL(&apos;http://127.0.0.1:18878&apos; + path).openConnection()
+  conn.setConnectTimeout(5000); conn.setReadTimeout(15000); conn.setRequestMethod(method)
+  conn.setRequestProperty(&apos;Content-Type&apos;, &apos;application/json&apos;)
+  if (token) conn.setRequestProperty(&apos;Authorization&apos;, &apos;Bearer &apos; + token)
+  if (body != null) { conn.doOutput = true; conn.outputStream.withWriter(&apos;UTF-8&apos;) { it &lt;&lt; JsonOutput.toJson(body) } }
+  int status = conn.responseCode
+  def stream = status &lt; 400 ? conn.inputStream : conn.errorStream
+  String text = stream == null ? &apos;&apos; : stream.getText(&apos;UTF-8&apos;)
+  SampleResult.setResponseData(&apos;HTTP &apos; + status + &apos; expected &apos; + expected + &apos;\n&apos; + text, &apos;UTF-8&apos;)
+  SampleResult.setResponseCode(status.toString())
+  if (status != expected) throw new Exception(&apos;Expected HTTP &apos; + expected + &apos;, actual &apos; + status + &apos;: &apos; + text)
+  return text ? new JsonSlurper().parseText(text) : null
+}
+def order = { qty -&gt; [items:[[productId:2,quantity:qty]], recipientName:&apos;OAT Local&apos;, recipientPhone:&apos;081234567890&apos;, shippingAddress:&apos;Jalan Pengujian Lokal 123&apos;, paymentMethod:&apos;qris&apos;] }
+try {
+  check(&apos;POST&apos;, &apos;/api/orders&apos;, order(0), 400, vars.get(&apos;token&apos;))
+  SampleResult.setSuccessful(true)
+} catch (Exception e) {
+  SampleResult.setSuccessful(false); SampleResult.setResponseMessage(e.message ?: e.toString())
+}</stringProp>
+          <stringProp name="parameters"></stringProp>
+          <stringProp name="filename"></stringProp>
+          <stringProp name="cacheKey">false</stringProp>
+        </JSR223Sampler>
+        <hashTree/>
+        <JSR223Sampler guiclass="TestBeanGUI" testclass="JSR223Sampler" testname="TC10 Batas kuantitas satu">
+          <stringProp name="scriptLanguage">groovy</stringProp>
+          <stringProp name="script">import groovy.json.JsonOutput
+import groovy.json.JsonSlurper
+import java.net.HttpURLConnection
+
+def check = { String method, String path, body, int expected, String token = null -&gt;
+  def conn = (HttpURLConnection)new URL(&apos;http://127.0.0.1:18878&apos; + path).openConnection()
+  conn.setConnectTimeout(5000); conn.setReadTimeout(15000); conn.setRequestMethod(method)
+  conn.setRequestProperty(&apos;Content-Type&apos;, &apos;application/json&apos;)
+  if (token) conn.setRequestProperty(&apos;Authorization&apos;, &apos;Bearer &apos; + token)
+  if (body != null) { conn.doOutput = true; conn.outputStream.withWriter(&apos;UTF-8&apos;) { it &lt;&lt; JsonOutput.toJson(body) } }
+  int status = conn.responseCode
+  def stream = status &lt; 400 ? conn.inputStream : conn.errorStream
+  String text = stream == null ? &apos;&apos; : stream.getText(&apos;UTF-8&apos;)
+  SampleResult.setResponseData(&apos;HTTP &apos; + status + &apos; expected &apos; + expected + &apos;\n&apos; + text, &apos;UTF-8&apos;)
+  SampleResult.setResponseCode(status.toString())
+  if (status != expected) throw new Exception(&apos;Expected HTTP &apos; + expected + &apos;, actual &apos; + status + &apos;: &apos; + text)
+  return text ? new JsonSlurper().parseText(text) : null
+}
+def order = { qty -&gt; [items:[[productId:2,quantity:qty]], recipientName:&apos;OAT Local&apos;, recipientPhone:&apos;081234567890&apos;, shippingAddress:&apos;Jalan Pengujian Lokal 123&apos;, paymentMethod:&apos;qris&apos;] }
+try {
+  def r = check(&apos;POST&apos;, &apos;/api/orders&apos;, order(1), 201, vars.get(&apos;token&apos;)); if (r?.data?.orderNumber) vars.put(&apos;orderNumber&apos;, r.data.orderNumber.toString()); else throw new Exception(&apos;orderNumber tidak tersedia&apos;)
+  SampleResult.setSuccessful(true)
+} catch (Exception e) {
+  SampleResult.setSuccessful(false); SampleResult.setResponseMessage(e.message ?: e.toString())
+}</stringProp>
+          <stringProp name="parameters"></stringProp>
+          <stringProp name="filename"></stringProp>
+          <stringProp name="cacheKey">false</stringProp>
+        </JSR223Sampler>
+        <hashTree/>
+        <JSR223Sampler guiclass="TestBeanGUI" testclass="JSR223Sampler" testname="TC11 Cancel order sendiri">
+          <stringProp name="scriptLanguage">groovy</stringProp>
+          <stringProp name="script">import groovy.json.JsonOutput
+import groovy.json.JsonSlurper
+import java.net.HttpURLConnection
+
+def check = { String method, String path, body, int expected, String token = null -&gt;
+  def conn = (HttpURLConnection)new URL(&apos;http://127.0.0.1:18878&apos; + path).openConnection()
+  conn.setConnectTimeout(5000); conn.setReadTimeout(15000); conn.setRequestMethod(method)
+  conn.setRequestProperty(&apos;Content-Type&apos;, &apos;application/json&apos;)
+  if (token) conn.setRequestProperty(&apos;Authorization&apos;, &apos;Bearer &apos; + token)
+  if (body != null) { conn.doOutput = true; conn.outputStream.withWriter(&apos;UTF-8&apos;) { it &lt;&lt; JsonOutput.toJson(body) } }
+  int status = conn.responseCode
+  def stream = status &lt; 400 ? conn.inputStream : conn.errorStream
+  String text = stream == null ? &apos;&apos; : stream.getText(&apos;UTF-8&apos;)
+  SampleResult.setResponseData(&apos;HTTP &apos; + status + &apos; expected &apos; + expected + &apos;\n&apos; + text, &apos;UTF-8&apos;)
+  SampleResult.setResponseCode(status.toString())
+  if (status != expected) throw new Exception(&apos;Expected HTTP &apos; + expected + &apos;, actual &apos; + status + &apos;: &apos; + text)
+  return text ? new JsonSlurper().parseText(text) : null
+}
+def order = { qty -&gt; [items:[[productId:2,quantity:qty]], recipientName:&apos;OAT Local&apos;, recipientPhone:&apos;081234567890&apos;, shippingAddress:&apos;Jalan Pengujian Lokal 123&apos;, paymentMethod:&apos;qris&apos;] }
+try {
+  if (!vars.get(&apos;orderNumber&apos;)) throw new Exception(&apos;TC10 tidak membuat order&apos;); check(&apos;POST&apos;, &apos;/api/orders/&apos; + vars.get(&apos;orderNumber&apos;) + &apos;/cancel&apos;, null, 200, vars.get(&apos;token&apos;))
+  SampleResult.setSuccessful(true)
+} catch (Exception e) {
+  SampleResult.setSuccessful(false); SampleResult.setResponseMessage(e.message ?: e.toString())
+}</stringProp>
+          <stringProp name="parameters"></stringProp>
+          <stringProp name="filename"></stringProp>
+          <stringProp name="cacheKey">false</stringProp>
+        </JSR223Sampler>
+        <hashTree/>
+        <JSR223Sampler guiclass="TestBeanGUI" testclass="JSR223Sampler" testname="TC12 Stok tidak mencukupi" enabled="true">
+          <stringProp name="scriptLanguage">groovy</stringProp>
+          <stringProp name="script">import groovy.json.JsonOutput
+import groovy.json.JsonSlurper
+import java.net.HttpURLConnection
+
+def check = { String method, String path, body, int expected, String token = null -&gt;
+  def conn = (HttpURLConnection)new URL(&apos;http://127.0.0.1:18878&apos; + path).openConnection()
+  conn.setConnectTimeout(5000); conn.setReadTimeout(15000); conn.setRequestMethod(method)
+  conn.setRequestProperty(&apos;Content-Type&apos;, &apos;application/json&apos;)
+  if (token) conn.setRequestProperty(&apos;Authorization&apos;, &apos;Bearer &apos; + token)
+  if (body != null) { conn.doOutput = true; conn.outputStream.withWriter(&apos;UTF-8&apos;) { it &lt;&lt; JsonOutput.toJson(body) } }
+  int status = conn.responseCode
+  def stream = status &lt; 400 ? conn.inputStream : conn.errorStream
+  String text = stream == null ? &apos;&apos; : stream.getText(&apos;UTF-8&apos;)
+  SampleResult.setResponseData(&apos;HTTP &apos; + status + &apos; expected &apos; + expected + &apos;\n&apos; + text, &apos;UTF-8&apos;)
+  SampleResult.setResponseCode(status.toString())
+  if (status != expected) throw new Exception(&apos;Expected HTTP &apos; + expected + &apos;, actual &apos; + status + &apos;: &apos; + text)
+  return text ? new JsonSlurper().parseText(text) : null
+}
+def order = { qty -&gt; [items:[[productId:2,quantity:qty]], recipientName:&apos;OAT Local&apos;, recipientPhone:&apos;081234567890&apos;, shippingAddress:&apos;Jalan Pengujian Lokal 123&apos;, paymentMethod:&apos;qris&apos;] }
+try {
+  check(&apos;POST&apos;, &apos;/api/orders&apos;, order(1000000), 409, vars.get(&apos;token&apos;))
+  SampleResult.setSuccessful(true)
+} catch (Exception e) {
+  SampleResult.setSuccessful(false); SampleResult.setResponseMessage(e.message ?: e.toString())
+}</stringProp>
+          <stringProp name="parameters"></stringProp>
+          <stringProp name="filename"></stringProp>
+          <stringProp name="cacheKey">false</stringProp>
+        </JSR223Sampler>
+        <hashTree/>
+        <JSR223Sampler guiclass="TestBeanGUI" testclass="JSR223Sampler" testname="TC13 Kuantitas dua dan cleanup" enabled="true">
+          <stringProp name="scriptLanguage">groovy</stringProp>
+          <stringProp name="script">import groovy.json.JsonOutput
+import groovy.json.JsonSlurper
+import java.net.HttpURLConnection
+
+def check = { String method, String path, body, int expected, String token = null -&gt;
+  def conn = (HttpURLConnection)new URL(&apos;http://127.0.0.1:18878&apos; + path).openConnection()
+  conn.setConnectTimeout(5000); conn.setReadTimeout(15000); conn.setRequestMethod(method)
+  conn.setRequestProperty(&apos;Content-Type&apos;, &apos;application/json&apos;)
+  if (token) conn.setRequestProperty(&apos;Authorization&apos;, &apos;Bearer &apos; + token)
+  if (body != null) { conn.doOutput = true; conn.outputStream.withWriter(&apos;UTF-8&apos;) { it &lt;&lt; JsonOutput.toJson(body) } }
+  int status = conn.responseCode
+  def stream = status &lt; 400 ? conn.inputStream : conn.errorStream
+  String text = stream == null ? &apos;&apos; : stream.getText(&apos;UTF-8&apos;)
+  SampleResult.setResponseData(&apos;HTTP &apos; + status + &apos; expected &apos; + expected + &apos;\n&apos; + text, &apos;UTF-8&apos;)
+  SampleResult.setResponseCode(status.toString())
+  if (status != expected) throw new Exception(&apos;Expected HTTP &apos; + expected + &apos;, actual &apos; + status + &apos;: &apos; + text)
+  return text ? new JsonSlurper().parseText(text) : null
+}
+def order = { qty -&gt; [items:[[productId:2,quantity:qty]], recipientName:&apos;OAT Local&apos;, recipientPhone:&apos;081234567890&apos;, shippingAddress:&apos;Jalan Pengujian Lokal 123&apos;, paymentMethod:&apos;qris&apos;] }
+try {
+  def r = check(&apos;POST&apos;, &apos;/api/orders&apos;, order(2), 201, vars.get(&apos;token&apos;)); if (!r?.data?.orderNumber) throw new Exception(&apos;orderNumber tidak tersedia&apos;); check(&apos;POST&apos;, &apos;/api/orders/&apos; + r.data.orderNumber + &apos;/cancel&apos;, null, 200, vars.get(&apos;token&apos;))
+  SampleResult.setSuccessful(true)
+} catch (Exception e) {
+  SampleResult.setSuccessful(false); SampleResult.setResponseMessage(e.message ?: e.toString())
+}</stringProp>
+          <stringProp name="parameters"></stringProp>
+          <stringProp name="filename"></stringProp>
+          <stringProp name="cacheKey">false</stringProp>
+        </JSR223Sampler>
+        <hashTree/>
+      </hashTree>
+      <ResultCollector guiclass="SummaryReport" testclass="ResultCollector" testname="Summary Report">
+        <boolProp name="ResultCollector.error_logging">false</boolProp>
+        <objProp>
+          <name>saveConfig</name>
+          <value class="SampleSaveConfiguration">
+            <time>true</time>
+            <latency>true</latency>
+            <timestamp>true</timestamp>
+            <success>true</success>
+            <label>true</label>
+            <code>true</code>
+            <message>true</message>
+            <threadName>true</threadName>
+            <dataType>true</dataType>
+            <encoding>false</encoding>
+            <assertions>true</assertions>
+            <subresults>true</subresults>
+            <responseData>false</responseData>
+            <samplerData>false</samplerData>
+            <xml>false</xml>
+            <fieldNames>true</fieldNames>
+            <responseHeaders>false</responseHeaders>
+            <requestHeaders>false</requestHeaders>
+            <responseDataOnError>false</responseDataOnError>
+            <saveAssertionResultsFailureMessage>true</saveAssertionResultsFailureMessage>
+            <assertionsResultsToSave>0</assertionsResultsToSave>
+            <bytes>true</bytes>
+            <sentBytes>true</sentBytes>
+            <url>true</url>
+            <threadCounts>true</threadCounts>
+            <idleTime>true</idleTime>
+            <connectTime>true</connectTime>
+          </value>
+        </objProp>
+        <stringProp name="filename"></stringProp>
+      </ResultCollector>
+      <hashTree/>
+      <ResultCollector guiclass="ViewResultsFullVisualizer" testclass="ResultCollector" testname="View Results Tree">
+        <boolProp name="ResultCollector.error_logging">false</boolProp>
+        <objProp>
+          <name>saveConfig</name>
+          <value class="SampleSaveConfiguration">
+            <time>true</time>
+            <latency>true</latency>
+            <timestamp>true</timestamp>
+            <success>true</success>
+            <label>true</label>
+            <code>true</code>
+            <message>true</message>
+            <threadName>true</threadName>
+            <dataType>true</dataType>
+            <encoding>false</encoding>
+            <assertions>true</assertions>
+            <subresults>true</subresults>
+            <responseData>false</responseData>
+            <samplerData>false</samplerData>
+            <xml>false</xml>
+            <fieldNames>true</fieldNames>
+            <responseHeaders>false</responseHeaders>
+            <requestHeaders>false</requestHeaders>
+            <responseDataOnError>false</responseDataOnError>
+            <saveAssertionResultsFailureMessage>true</saveAssertionResultsFailureMessage>
+            <assertionsResultsToSave>0</assertionsResultsToSave>
+            <bytes>true</bytes>
+            <sentBytes>true</sentBytes>
+            <url>true</url>
+            <threadCounts>true</threadCounts>
+            <idleTime>true</idleTime>
+            <connectTime>true</connectTime>
+          </value>
+        </objProp>
+        <stringProp name="filename"></stringProp>
+      </ResultCollector>
+      <hashTree/>
+    </hashTree>
+  </hashTree>
+</jmeterTestPlan>
